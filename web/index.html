@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0F141D">
+  <title>SmartCache</title>
+  <link rel="stylesheet" href="/web/styles.css">
+  <script src="/web/app.js" defer></script>
+</head>
+<body>
+  <div class="ambient-orb orb-teal" aria-hidden="true"></div>
+  <div class="ambient-orb orb-rose" aria-hidden="true"></div>
+  <div class="ambient-orb orb-slate" aria-hidden="true"></div>
+  <div class="ambient-grain" aria-hidden="true"></div>
+  <main class="shell">
+    <header class="topbar">
+      <div><h1>SmartCache</h1><p>A self-tuning cache that learns which eviction rule works best as traffic changes.</p></div>
+      <span class="status-pill"><span class="status-dot"></span>O(1) Engine · Live</span>
+    </header>
+    <nav class="tabs" aria-label="Dashboard sections">
+      <button class="tab active" type="button" data-tab="race">Live Race</button>
+      <button class="tab" type="button" data-tab="playground">Playground</button>
+      <button class="tab" type="button" data-tab="checks">Auto Checks</button>
+    </nav>
+
+    <section class="tab-panel active" id="panel-race" aria-label="Live Race">
+      <div class="control-card">
+        <div class="control-top"><div class="preset-list" id="presets" aria-label="Workload presets"></div>
+          <button class="button primary" id="run-race" type="button">Run Race</button></div>
+        <label class="slider-row" for="capacity-slider"><span>Cache size</span><input id="capacity-slider" type="range" min="10" max="50" value="20"><output id="capacity-value">20 slots</output></label>
+      </div>
+      <div class="scoreboard" id="scoreboard" aria-live="polite"></div>
+      <div class="chart-grid">
+        <article class="card chart-card"><div class="card-heading"><div><h2>Hit rate over time</h2><p>How often each cache found the requested item.</p></div></div><div class="legend"><span class="legend-smart">SmartCache</span><span class="legend-lru">Recent Rule</span><span class="legend-lfu">Popular Rule</span></div><div class="chart-wrap"><svg class="chart" id="hit-chart" viewBox="0 0 720 250" role="img" aria-label="Hit rates over time"></svg><div class="chart-tooltip" id="hit-tooltip" role="status"></div></div><div class="phase-labels" id="phase-labels"></div></article>
+        <article class="card chart-card"><div class="card-heading"><div><h2>AI rule trust</h2><p>SmartCache shifts trust as traffic changes.</p></div></div><div class="trust-split"><div class="trust-side"><span>Recent (LRU)</span><strong id="trust-lru-label">50%</strong></div><div class="split-track"><span id="trust-lru-bar"></span><span id="trust-lfu-bar"></span></div><div class="trust-side right"><span>Popular (LFU)</span><strong id="trust-lfu-label">50%</strong></div></div><div class="chart-wrap"><svg class="chart trust-chart" id="trust-chart" viewBox="0 0 720 190" role="img" aria-label="SmartCache trust over time"></svg><div class="chart-tooltip" id="trust-tooltip" role="status"></div></div><div class="regret-strip"><div><strong id="lru-regrets">0</strong><span>LRU mistakes caught</span></div><div><strong id="lfu-regrets">0</strong><span>LFU mistakes caught</span></div></div><p class="helper">When a kicked-out item is needed right away, SmartCache shifts trust to the other rule.</p></article>
+      </div>
+    </section>
+
+    <section class="tab-panel" id="panel-playground" aria-label="Playground" hidden>
+      <div class="section-intro"><div><h2>Playground</h2><p>Send live traffic bursts and watch how each 8-slot cache decides what to keep or kick out.</p></div></div>
+      <div class="play-actions card"><button class="button primary" data-action="popular_burst">Send Popular Items</button><button class="button" data-action="scan_attack">Launch Scan Attack</button><button class="button" data-action="new_trend">Switch to New Trend</button><form id="custom-form"><label class="sr-only" for="custom-key">Custom cache key</label><input id="custom-key" maxlength="100" placeholder="Type a key" autocomplete="off"><button class="button" type="submit">Send Key</button></form><button class="button quiet" id="reset-playground" type="button">Reset</button></div>
+      <article class="card playground-trust"><div class="card-heading"><div><h2>Live AI trust</h2><p>Current balance between the two cache rules.</p></div></div><div class="trust-split"><div class="trust-side"><span>Recent (LRU)</span><strong id="pg-trust-lru">50%</strong></div><div class="split-track"><span id="pg-lru-bar"></span><span id="pg-lfu-bar"></span></div><div class="trust-side right"><span>Popular (LFU)</span><strong id="pg-trust-lfu">50%</strong></div></div><p class="play-regrets"><span id="pg-lru-regrets">0</span> LRU mistakes caught · <span id="pg-lfu-regrets">0</span> LFU mistakes caught</p></article>
+      <div class="slot-grid" id="slot-grid"></div>
+      <article class="card recent-card"><div class="card-heading"><div><h2>Recent requests</h2><p>Last items sent to all three caches.</p></div></div><div class="request-strip" id="request-strip"></div></article>
+    </section>
+
+    <section class="tab-panel" id="panel-checks" aria-label="Auto Checks" hidden>
+      <div class="section-intro"><div><h2>Auto Checks</h2><p>Runs 6 built-in checks covering adaptation, traffic spikes, tiny caches, and 10,000-request speed.</p></div><button class="button primary" id="run-checks" type="button">Run All 6 Checks</button></div>
+      <div class="checks-grid" id="checks-grid"><div class="empty-state">Run the checks to see how the engine is doing.</div></div>
+    </section>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </main>
+</body>
+</html>
